@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.45" r="0.75">
+      <stop offset="0" stop-color="#1e1b4b"/>
+      <stop offset="1" stop-color="#050816"/>
+    </radialGradient>
+    <radialGradient id="sun" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#fef3c7"/>
+      <stop offset="0.5" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g fill="#e0e7ff">
+    <circle cx="92" cy="110" r="5"/><circle cx="420" cy="96" r="4"/><circle cx="446" cy="380" r="5"/>
+    <circle cx="80" cy="400" r="3.5"/><circle cx="380" cy="440" r="3"/><circle cx="140" cy="440" r="3"/>
+  </g>
+  <ellipse cx="256" cy="256" rx="190" ry="92" transform="rotate(-24 256 256)" fill="none" stroke="#7c9cff" stroke-width="10" opacity="0.85"/>
+  <ellipse cx="256" cy="256" rx="120" ry="56" transform="rotate(-24 256 256)" fill="none" stroke="#5eead4" stroke-width="7" opacity="0.55" stroke-dasharray="14 12"/>
+  <circle cx="256" cy="256" r="62" fill="url(#sun)"/>
+  <circle cx="418" cy="168" r="26" fill="#60a5fa"/>
+  <circle cx="410" cy="160" r="8" fill="#dbeafe" opacity="0.8"/>
+  <circle cx="146" cy="322" r="16" fill="#f472b6"/>
+</svg>
