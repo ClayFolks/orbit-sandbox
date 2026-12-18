@@ -1,0 +1,25 @@
+{
+  "defaults": {
+    "gravity": 1,
+    "timeScale": 1,
+    "trails": true,
+    "vectors": false,
+    "merge": true,
+    "labels": true,
+    "followCenter": false,
+    "launchMass": 1,
+    "launchKind": "planet"
+  },
+  "limits": {
+    "gravity": { "min": 0, "max": 4, "step": 0.05 },
+    "timeScale": { "min": 0.1, "max": 5, "step": 0.1 },
+    "launchMass": { "min": 0.01, "max": 500, "step": 0.01 }
+  },
+  "kinds": [
+    { "id": "planet", "label": "Planet", "icon": "🪐", "mass": 1, "color": "#60a5fa" },
+    { "id": "moon", "label": "Moon", "icon": "🌙", "mass": 0.05, "color": "#cbd5e1" },
+    { "id": "comet", "label": "Comet", "icon": "☄️", "mass": 0.001, "color": "#a5f3fc" },
+    { "id": "star", "label": "Star", "icon": "⭐", "mass": 300, "color": "#fbbf24" }
+  ],
+  "palette": ["#60a5fa", "#f472b6", "#34d399", "#fbbf24", "#a78bfa", "#fb923c", "#22d3ee", "#f87171", "#a3e635", "#e879f9"]
+}

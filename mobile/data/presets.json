@@ -1,0 +1,323 @@
+[
+  {
+    "id": "solar-system",
+    "name": "Solar System",
+    "icon": "🌞",
+    "description": "A stylized Sun with eight planets on nearly circular orbits. Planet sizes and distances are compressed, and planet masses are kept small, so the system stays stable and everything fits on screen.",
+    "view": {
+      "zoom": 0.95
+    },
+    "settings": {
+      "gravity": 1,
+      "timeScale": 1.5,
+      "merge": false,
+      "trails": true
+    },
+    "bodies": [
+      {
+        "id": "sun",
+        "name": "Sun",
+        "kind": "star",
+        "mass": 1000,
+        "x": 0,
+        "y": 0,
+        "vx": 0,
+        "vy": 0,
+        "color": "#fbbf24"
+      },
+      {
+        "id": "mercury",
+        "name": "Mercury",
+        "kind": "planet",
+        "mass": 0.06,
+        "x": 66.874,
+        "y": 20.686,
+        "vx": -1.117,
+        "vy": 3.6109,
+        "color": "#b5a18a"
+      },
+      {
+        "id": "venus",
+        "name": "Venus",
+        "kind": "planet",
+        "mass": 0.8,
+        "x": 46.665,
+        "y": 88.444,
+        "vx": -2.798,
+        "vy": 1.4763,
+        "color": "#e7c27d"
+      },
+      {
+        "id": "earth",
+        "name": "Earth",
+        "kind": "planet",
+        "mass": 1,
+        "x": -41.347,
+        "y": 133.755,
+        "vx": -2.5547,
+        "vy": -0.7897,
+        "color": "#60a5fa"
+      },
+      {
+        "id": "mars",
+        "name": "Mars",
+        "kind": "planet",
+        "mass": 0.11,
+        "x": -163.605,
+        "y": 86.362,
+        "vx": -1.0854,
+        "vy": -2.0562,
+        "color": "#f87171"
+      },
+      {
+        "id": "jupiter",
+        "name": "Jupiter",
+        "kind": "planet",
+        "mass": 0.3,
+        "x": -248.418,
+        "y": -76.738,
+        "vx": 0.5789,
+        "vy": -1.8741,
+        "color": "#f0b27a",
+        "radius": 12
+      },
+      {
+        "id": "saturn",
+        "name": "Saturn",
+        "kind": "planet",
+        "mass": 0.3,
+        "x": -154.108,
+        "y": -291.806,
+        "vx": 1.5395,
+        "vy": -0.8131,
+        "color": "#e8d39a",
+        "radius": 10.5
+      },
+      {
+        "id": "uranus",
+        "name": "Uranus",
+        "kind": "planet",
+        "mass": 0.3,
+        "x": 116.508,
+        "y": -377.427,
+        "vx": 1.5206,
+        "vy": 0.4694,
+        "color": "#7dd3fc",
+        "radius": 8
+      },
+      {
+        "id": "neptune",
+        "name": "Neptune",
+        "kind": "planet",
+        "mass": 0.3,
+        "x": 397.876,
+        "y": -210.226,
+        "vx": 0.6965,
+        "vy": 1.3182,
+        "color": "#6366f1",
+        "radius": 8
+      }
+    ]
+  },
+  {
+    "id": "binary-star-dance",
+    "name": "Binary Star Dance",
+    "icon": "💫",
+    "description": "Two equal stars orbit their common center of mass while a circumbinary planet circles both from a safe distance.",
+    "view": {
+      "zoom": 1
+    },
+    "settings": {
+      "gravity": 1,
+      "timeScale": 1.2,
+      "merge": false,
+      "trails": true
+    },
+    "bodies": [
+      {
+        "id": "star-a",
+        "name": "Star A",
+        "kind": "star",
+        "mass": 500,
+        "x": -80.0,
+        "y": 0,
+        "vx": 0,
+        "vy": -1.25,
+        "color": "#fbbf24"
+      },
+      {
+        "id": "star-b",
+        "name": "Star B",
+        "kind": "star",
+        "mass": 500,
+        "x": 80.0,
+        "y": 0,
+        "vx": 0,
+        "vy": 1.25,
+        "color": "#fb923c"
+      },
+      {
+        "id": "tatooine",
+        "name": "Circumbinary Planet",
+        "kind": "planet",
+        "mass": 1,
+        "x": 330,
+        "y": 0,
+        "vx": 0,
+        "vy": 1.7407765595569784,
+        "color": "#60a5fa"
+      }
+    ]
+  },
+  {
+    "id": "gravitational-slingshot",
+    "name": "Gravitational Slingshot",
+    "icon": "☄️",
+    "description": "A light probe flies past a giant planet and steals a little of the planet's orbital momentum, leaving faster than it arrived.",
+    "view": {
+      "zoom": 0.95
+    },
+    "settings": {
+      "gravity": 1,
+      "timeScale": 1,
+      "merge": false,
+      "trails": true,
+      "vectors": true
+    },
+    "bodies": [
+      {
+        "id": "sun",
+        "name": "Star",
+        "kind": "star",
+        "mass": 1000,
+        "x": 0,
+        "y": 0,
+        "vx": 0,
+        "vy": 0,
+        "color": "#fbbf24"
+      },
+      {
+        "id": "giant",
+        "name": "Giant Planet",
+        "kind": "planet",
+        "mass": 80,
+        "x": 230,
+        "y": 0,
+        "vx": 0,
+        "vy": 2.0851441405707476,
+        "color": "#f0b27a"
+      },
+      {
+        "id": "probe",
+        "name": "Probe",
+        "kind": "comet",
+        "mass": 0.0001,
+        "x": -420,
+        "y": -260,
+        "vx": 2.05,
+        "vy": 1.35,
+        "color": "#a5f3fc"
+      }
+    ]
+  },
+  {
+    "id": "figure-eight",
+    "name": "Figure-Eight 3-Body",
+    "icon": "♾️",
+    "description": "Three equal masses chase each other forever along a single figure-eight curve, the famous periodic solution found by Moore and proven by Chenciner and Montgomery.",
+    "view": {
+      "zoom": 1.15
+    },
+    "settings": {
+      "gravity": 1,
+      "timeScale": 1,
+      "merge": false,
+      "trails": true
+    },
+    "bodies": [
+      {
+        "id": "body-a",
+        "name": "Body A",
+        "kind": "star",
+        "mass": 60,
+        "x": -184.301,
+        "y": 46.187,
+        "vx": 0.26198,
+        "vy": 0.24297,
+        "color": "#60a5fa"
+      },
+      {
+        "id": "body-b",
+        "name": "Body B",
+        "kind": "star",
+        "mass": 60,
+        "x": 184.301,
+        "y": -46.187,
+        "vx": 0.26198,
+        "vy": 0.24297,
+        "color": "#f472b6"
+      },
+      {
+        "id": "body-c",
+        "name": "Body C",
+        "kind": "star",
+        "mass": 60,
+        "x": 0,
+        "y": 0,
+        "vx": -0.52397,
+        "vy": -0.48594,
+        "color": "#34d399"
+      }
+    ]
+  },
+  {
+    "id": "moon-capture",
+    "name": "Moon Capture",
+    "icon": "🌙",
+    "description": "A wandering moon drifts close to a planet. Watch whether the planet's gravity captures it into orbit, slingshots it away, or sends it into a collision.",
+    "view": {
+      "zoom": 1
+    },
+    "settings": {
+      "gravity": 1,
+      "timeScale": 1.2,
+      "merge": true,
+      "trails": true
+    },
+    "bodies": [
+      {
+        "id": "sun",
+        "name": "Star",
+        "kind": "star",
+        "mass": 1000,
+        "x": -150,
+        "y": 0,
+        "vx": 0,
+        "vy": 0,
+        "color": "#fbbf24"
+      },
+      {
+        "id": "planet",
+        "name": "Planet",
+        "kind": "planet",
+        "mass": 12,
+        "x": 150,
+        "y": 0,
+        "vx": 0,
+        "vy": 1.8257418583505538,
+        "color": "#60a5fa"
+      },
+      {
+        "id": "wanderer",
+        "name": "Wandering Moon",
+        "kind": "moon",
+        "mass": 0.3,
+        "x": 270,
+        "y": -260,
+        "vx": -0.55,
+        "vy": 1.6796825096825097,
+        "color": "#cbd5e1"
+      }
+    ]
+  }
+]

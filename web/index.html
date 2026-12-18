@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- Made by Farbod Yekta. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050816">
+  <meta name="description" content="Interactive 2D gravity and solar-system sandbox: launch planets and comets, tweak mass and velocity, toggle orbital trails, and run presets like binary stars and slingshot orbits.">
+  <title>Orbit Sandbox — 2D Gravity &amp; Solar System Simulator</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <img src="icons/icon.svg" alt="" class="brand-icon" width="44" height="44">
+        <div>
+          <h1 class="brand-title">Orbit Sandbox</h1>
+          <p class="brand-sub">Launch planets and comets, then watch gravity do the rest.</p>
+        </div>
+      </div>
+      <div class="header-cluster">
+        <span id="data-badge" class="data-badge" title="Where the preset data is loaded from">Loading data…</span>
+        <button id="play-toggle" class="btn btn-primary play-btn" type="button" aria-pressed="true">
+          <span id="play-icon" aria-hidden="true">❚❚</span> <span id="play-label">Pause</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container layout">
+    <section class="card stage" aria-labelledby="stage-title">
+      <div class="stage-head">
+        <div>
+          <h2 id="stage-title">Gravity Canvas</h2>
+          <p id="preset-desc" class="muted">Press and drag on empty space to launch a body with the slingshot.</p>
+        </div>
+        <div class="stage-actions">
+          <button id="step-btn" class="btn" type="button" title="Advance one small step while paused">⏭ Step</button>
+          <button id="reset-btn" class="btn" type="button">↺ Reset</button>
+          <button id="clear-btn" class="btn btn-ghost" type="button">Clear</button>
+          <button id="zoom-in" class="btn btn-icon" type="button" aria-label="Zoom in">+</button>
+          <button id="zoom-out" class="btn btn-icon" type="button" aria-label="Zoom out">−</button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="space" width="960" height="620" aria-label="Orbit simulation canvas. Drag to launch a body." role="img"></canvas>
+        <div class="canvas-hud">
+          <span id="hud-time">t = 0.0 s</span>
+          <span id="hud-bodies">0 bodies</span>
+          <span id="hud-energy">E = 0</span>
+        </div>
+      </div>
+      <p class="hint muted small">Tip: drag farther for more speed, scroll or pinch to zoom, click a body to inspect its orbit.</p>
+    </section>
+
+    <section class="card" aria-labelledby="presets-title">
+      <div class="section-head">
+        <h2 id="presets-title">Presets</h2>
+        <p class="muted small">Classic gravitational dances. Pick one, then change anything you like.</p>
+      </div>
+      <div id="presets" class="preset-grid"></div>
+    </section>
+
+    <div class="two-col">
+      <section class="card" aria-labelledby="launch-title">
+        <div class="section-head">
+          <h2 id="launch-title">Launch Settings</h2>
+          <p class="muted small">Choose what the slingshot throws next.</p>
+        </div>
+        <div id="kinds" class="kind-row" role="radiogroup" aria-label="Body type"></div>
+        <label class="slider-row" for="launch-mass">Mass <input id="launch-mass" type="range" min="0.01" max="500" step="0.01" value="1"><output id="launch-mass-value">1</output></label>
+        <div class="swatch-row" id="palette" aria-label="Color"></div>
+
+        <h3 class="subhead">Simulation</h3>
+        <label class="slider-row" for="gravity">Gravity <input id="gravity" type="range" min="0" max="4" step="0.05" value="1"><output id="gravity-value">1.00×</output></label>
+        <label class="slider-row" for="time-scale">Speed <input id="time-scale" type="range" min="0.1" max="5" step="0.1" value="1"><output id="time-scale-value">1.0×</output></label>
+        <div class="toggle-grid">
+          <label class="check"><input id="opt-trails" type="checkbox" checked> Orbital trails</label>
+          <label class="check"><input id="opt-vectors" type="checkbox"> Velocity vectors</label>
+          <label class="check"><input id="opt-merge" type="checkbox" checked> Merge on collision</label>
+          <label class="check"><input id="opt-labels" type="checkbox" checked> Name labels</label>
+          <label class="check"><input id="opt-follow" type="checkbox"> Follow center of mass</label>
+        </div>
+        <div class="row-actions">
+          <button id="center-btn" class="btn" type="button">Stop drift</button>
+          <button id="clear-trails-btn" class="btn" type="button">Clear trails</button>
+          <button id="save-btn" class="btn" type="button">💾 Save scene</button>
+        </div>
+        <div id="saved" class="saved-wrap" hidden>
+          <h3 class="subhead">Your saved scenes</h3>
+          <ul id="saved-list" class="saved-list"></ul>
+        </div>
+      </section>
+
+      <aside class="card" aria-labelledby="bodies-title">
+        <div class="section-head">
+          <h2 id="bodies-title">Bodies <span class="pill-count" id="body-count">0</span></h2>
+          <p class="muted small">Select a body to see its orbit around the heaviest neighbor.</p>
+        </div>
+        <ul id="body-list" class="body-list"></ul>
+        <div id="inspector" class="inspector" aria-live="polite">
+          <p class="muted small">No body selected.</p>
+        </div>
+      </aside>
+    </div>
+
+    <section class="card" aria-labelledby="about-title">
+      <h2 id="about-title">How the physics works</h2>
+      <div class="notes-grid">
+        <div><h3>Newtonian gravity</h3><p class="muted small">Every pair of bodies pulls on each other with a force proportional to both masses and inversely proportional to the square of their distance.</p></div>
+        <div><h3>Velocity Verlet</h3><p class="muted small">Positions and velocities advance with a symplectic integrator in small fixed substeps, so orbits stay stable for a long time.</p></div>
+        <div><h3>Orbit diagnostics</h3><p class="muted small">The inspector computes eccentricity, periapsis, and period to classify each orbit as circular, elliptical, escape, or impact.</p></div>
+        <div><h3>Collisions</h3><p class="muted small">When merging is on, overlapping bodies combine inelastically: mass adds up and momentum is conserved.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Orbit Sandbox · ClayFolks · MIT License</span>
+      <span>Runs entirely in your browser. Saved scenes stay on your device.</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "Orbit Sandbox",
+    "slug": "orbit-sandbox",
+    "version": "1.0.0",
+    "description": "2D gravity sandbox with launchable planets and comets, orbital trails, and presets like binary stars and slingshots. Made by Farbod Yekta.",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#050816"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.clayfolks.orbitsandbox"
+    },
+    "android": {
+      "package": "com.clayfolks.orbitsandbox",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#050816"
+      }
+    },
+    "web": {
+      "favicon": "./assets/icon.png"
+    }
+  }
+}
