@@ -94,6 +94,7 @@ test("name credit appears only in manifests, hidden comments, and this test", ()
     "mobile/app.json",
     "web/index.html",
     "web/js/app.js",
+    "web/js/pro-gate.js",
     "api/server.js",
     "mobile/App.js",
     "tests/pwa.test.mjs",

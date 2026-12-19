@@ -4,6 +4,32 @@ An interactive 2D gravity and solar-system simulator. Launch planets, moons, com
 
 **Live Demo:** [https://clayfolks.github.io/orbit-sandbox/](https://clayfolks.github.io/orbit-sandbox/)
 
+## Free vs. Pro
+
+The web app is free for its core features (about 20–25% of the features). A one-time license key unlocks the rest.
+
+**Free for everyone:**
+
+- Solar System preset
+- Play/pause, reset, zoom
+- Slingshot launch of Planets only
+- Orbital trails
+
+**Pro unlocks:**
+
+- Other 4 presets (Binary Star Dance, Gravitational Slingshot, Figure-Eight 3-Body, Moon Capture)
+- Moon, Comet and Star launches, mass and color settings
+- Single-step, gravity strength and simulation speed
+- Velocity vectors, labels, collision merging, follow center of mass, stop drift
+- Body inspector with orbital diagnostics and editing
+- Saved scenes
+
+- [$4.99 App Pro License](https://payhip.com/b/Z3JNQ)
+- [$19.99 ClayFolks All-Access Pass (All 12 Apps)](https://payhip.com/b/DQT94)
+
+To activate, click **Unlock Pro** in the app and paste the license key from your Payhip download PDF.
+The key is checked on your device, and Pro stays unlocked in that browser until you click **Clear / Lock**.
+
 ## Key Features
 
 - **Slingshot Launching:** Press and drag on empty space to pull back the sling; release to throw a body in the opposite direction. Drag farther for more speed.
