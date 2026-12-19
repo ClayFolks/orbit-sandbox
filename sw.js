@@ -1,11 +1,12 @@
 /* Orbit Sandbox service worker: app shell cache-first, JSON data network-first. */
-const VERSION = "orbit-sandbox-v1";
+const VERSION = "orbit-sandbox-v2";
 const SHELL = [
   "./",
   "index.html",
   "css/styles.css",
   "js/physics.js",
   "js/app.js",
+  "js/pro-gate.js",
   "data/presets.json",
   "data/settings.json",
   "manifest.webmanifest",

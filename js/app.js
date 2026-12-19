@@ -16,6 +16,20 @@ import {
   totalEnergy,
 } from "./physics.js";
 
+/* ---------- Free vs Pro ----------
+ * Free: Solar System preset, play/pause, reset, zoom, slingshot launch of Planets only, orbital trails.
+ * Pro (license key): the other 4 presets, Moon/Comet/Star launches with mass and color, single-step, gravity and
+ *       speed, velocity vectors, labels, collision merging, follow center of mass, stop drift, body inspector, saved scenes.
+ */
+const FREE_PRESET = "solar-system";
+const gate = window.ClayFolksGate;
+let pro = null;
+let pendingProPreset = null;
+function isPro() { return !!(pro && pro.isUnlocked()); }
+function unlock(feature) { if (pro) pro.requirePro(feature); }
+function pill() { return gate ? " " + gate.pill : " 🔒 Pro"; }
+function lockAttr(feature) { return isPro() ? "" : ' data-cf-locked="1" data-cf-feature="' + feature + '"'; }
+
 const $ = (id) => document.getElementById(id);
 const KEYS = { saved: "orbit-sandbox:saved", prefs: "orbit-sandbox:prefs" };
 
@@ -82,6 +96,76 @@ async function loadData() {
   const [presets, settings] = await Promise.all([fetchJSON("./data/presets.json"), fetchJSON("./data/settings.json")]);
   badge.textContent = "Data: bundled JSON";
   return { presets, settings };
+}
+
+function onProChange(unlocked) {
+  if (unlocked && pendingProPreset) {
+    const id = pendingProPreset;
+    pendingProPreset = null;
+    loadPreset(id, true);
+  }
+  if (!unlocked) {
+    if (state.presetId && state.presetId !== FREE_PRESET) loadPreset(FREE_PRESET, false);
+    if (state.launchKind !== "planet") {
+      const pk = state.settings && state.settings.kinds.find((k) => k.id === "planet");
+      state.launchKind = "planet";
+      if (pk) { state.launchMass = pk.mass; state.launchColor = pk.color; }
+    }
+    state.selectedId = null;
+  }
+  renderKinds();
+  renderPresets();
+  renderBodies();
+  renderSaved();
+  syncControls();
+  applyGating();
+  updateInspector(true);
+}
+
+// Lock pills and disabled states for Pro-only controls.
+function applyGating() {
+  const locked = !isPro();
+  const mark = (el, feature, on) => {
+    if (!el) return;
+    if (on) { el.setAttribute("data-cf-locked", "1"); el.setAttribute("data-cf-feature", feature); }
+    else { el.removeAttribute("data-cf-locked"); el.removeAttribute("data-cf-feature"); }
+  };
+  const btn = (id, feature) => { const b = $(id); if (!b) return; if (gate) gate.markTab(b, locked); mark(b, feature, locked); };
+  btn("step-btn", "Single-step");
+  btn("center-btn", "Stop drift");
+  btn("save-btn", "Save scene");
+  const slider = (id, feature) => {
+    const inp = $(id);
+    if (!inp) return;
+    inp.disabled = locked;
+    const lab = inp.closest("label");
+    mark(lab, feature, locked);
+    if (lab && gate) gate.markTab(lab, locked);
+  };
+  slider("launch-mass", "Launch mass");
+  slider("gravity", "Gravity strength");
+  slider("time-scale", "Simulation speed");
+  const pal = $("palette");
+  mark(pal, "Launch colors", locked);
+  let pp = $("palette-pill");
+  if (locked && !pp) { pal.insertAdjacentHTML("afterend", '<div id="palette-pill" class="small muted" data-cf-locked="1" data-cf-feature="Launch colors">Color' + pill() + "</div>"); }
+  if (!locked && pp) pp.remove();
+  for (const [id, feature] of [["opt-vectors", "Velocity vectors"], ["opt-merge", "Collision merging"], ["opt-labels", "Name labels"], ["opt-follow", "Follow center of mass"]]) {
+    const inp = $(id);
+    const lab = inp.closest("label");
+    inp.disabled = locked;
+    mark(lab, feature, locked);
+    if (gate) gate.markTab(lab, locked);
+    if (locked) inp.checked = false;
+    else inp.checked = !!state[{ "opt-vectors": "vectors", "opt-merge": "merge", "opt-labels": "labels", "opt-follow": "follow" }[id]];
+  }
+  const bodies = $("bodies-title");
+  if (gate) gate.markTab(bodies, locked);
+  const savedWrap = $("saved");
+  if (gate) {
+    if (locked && !savedWrap.hidden) gate.overlay(savedWrap, "Saved scenes", "Load and manage the scenes you saved.");
+    else gate.removeOverlay(savedWrap);
+  }
 }
 
 // ---------- Scene setup ----------
@@ -243,7 +327,7 @@ function draw() {
       ctx.stroke();
       ctx.setLineDash([]);
     }
-    if (state.vectors) {
+    if (state.vectors && isPro()) {
       ctx.strokeStyle = "#f8fafc";
       ctx.lineWidth = 1.2;
       const k = 14;
@@ -260,7 +344,7 @@ function draw() {
       ctx.lineTo(ex - 6 * Math.cos(ang + 0.4), ey - 6 * Math.sin(ang + 0.4));
       ctx.stroke();
     }
-    if (state.labels) {
+    if (state.labels && isPro()) {
       ctx.fillStyle = "rgba(232, 236, 255, 0.85)";
       ctx.font = "12px ui-sans-serif, system-ui, sans-serif";
       ctx.fillText(b.name, x + r + 5, y - r - 3);
@@ -306,7 +390,7 @@ function frame(now) {
   if (state.running && state.bodies.length) {
     const simDt = dtReal * 30 * state.timeScale;
     advance(state.bodies, simDt, state.gravity, 0.05);
-    if (state.merge) {
+    if (state.merge && isPro()) {
       const events = mergeCollisions(state.bodies);
       if (events.length) {
         toast(events[0].survivor + " absorbed " + events[0].absorbed);
@@ -316,7 +400,7 @@ function frame(now) {
     }
     if (state.trails) recordTrails(state.bodies);
     state.time += simDt;
-    if (state.follow) {
+    if (state.follow && isPro()) {
       const c = centerOfMass(state.bodies);
       state.cam.x += (c.x - state.cam.x) * 0.08;
       state.cam.y += (c.y - state.cam.y) * 0.08;
@@ -367,9 +451,12 @@ function renderPresets() {
     btn.className = "preset" + (p.id === state.presetId ? " active" : "");
     btn.dataset.preset = p.id;
     btn.innerHTML = '<span class="p-title"></span><span class="p-desc"></span>';
+    const lockedP = !isPro() && p.id !== FREE_PRESET;
+    if (lockedP) { btn.setAttribute("data-cf-locked", "1"); btn.setAttribute("data-cf-feature", p.name); btn.classList.add("cf-preset-locked"); }
     btn.querySelector(".p-title").textContent = (p.icon ? p.icon + " " : "") + p.name;
+    if (lockedP && gate) btn.querySelector(".p-title").insertAdjacentHTML("beforeend", pill());
     btn.querySelector(".p-desc").textContent = p.description;
-    btn.addEventListener("click", () => loadPreset(p.id, true));
+    btn.addEventListener("click", () => { if (!isPro() && p.id !== FREE_PRESET) { unlock(p.name); return; } loadPreset(p.id, true); });
     wrap.appendChild(btn);
   }
 }
@@ -384,7 +471,9 @@ function renderKinds() {
     b.dataset.kind = k.id;
     b.setAttribute("role", "radio");
     b.textContent = k.icon + " " + k.label;
+    if (!isPro() && k.id !== "planet") { b.setAttribute("data-cf-locked", "1"); b.setAttribute("data-cf-feature", k.label + " launches"); b.insertAdjacentHTML("beforeend", pill()); }
     b.addEventListener("click", () => {
+      if (!isPro() && k.id !== "planet") { unlock(k.label + " launches"); return; }
       state.launchKind = k.id;
       state.launchMass = k.mass;
       state.launchColor = k.color;
@@ -401,7 +490,7 @@ function renderKinds() {
     b.dataset.color = c;
     b.style.background = c;
     b.setAttribute("aria-label", "Color " + c);
-    b.addEventListener("click", () => { state.launchColor = c; syncControls(); });
+    b.addEventListener("click", () => { if (!isPro()) { unlock("Launch colors"); return; } state.launchColor = c; syncControls(); });
     pal.appendChild(b);
   }
 }
@@ -417,7 +506,7 @@ function renderBodies() {
     li.querySelector(".body-dot").style.background = b.color;
     li.querySelector(".body-name").textContent = b.name;
     li.querySelector(".body-meta").textContent = "m " + formatNumber(b.mass, b.mass < 1 ? 3 : 1);
-    li.addEventListener("click", () => { state.selectedId = b.id; renderBodies(); updateInspector(true); });
+    li.addEventListener("click", () => { if (!isPro()) { unlock("Body inspector"); return; } state.selectedId = b.id; renderBodies(); updateInspector(true); });
     li.querySelector(".body-del").addEventListener("click", (e) => {
       e.stopPropagation();
       state.bodies = state.bodies.filter((x) => x !== b);
@@ -434,6 +523,13 @@ let inspectorFor = null;
 function updateInspector(force) {
   const box = $("inspector");
   const b = state.bodies.find((x) => x.id === state.selectedId);
+  if (!isPro()) {
+    if (inspectorFor !== "cf-locked" || force) {
+      inspectorFor = "cf-locked";
+      box.innerHTML = gate ? gate.panel("Body inspector", "Orbital diagnostics and editing for the selected body.") : "";
+    }
+    return;
+  }
   if (!b) {
     if (inspectorFor !== null || force) box.innerHTML = '<p class="muted small">No body selected.</p>';
     inspectorFor = null;
@@ -507,7 +603,7 @@ function renderSaved() {
     const open = document.createElement("button");
     open.type = "button";
     open.textContent = s.name;
-    open.addEventListener("click", () => { loadScene(s.scene); toast("Loaded " + s.name); });
+    open.addEventListener("click", () => { if (!isPro()) { unlock("Saved scenes"); return; } loadScene(s.scene); toast("Loaded " + s.name); });
     const del = document.createElement("button");
     del.type = "button";
     del.className = "del";
@@ -554,6 +650,7 @@ function endDrag(e) {
   if (!d) return;
   state.drag = null;
   if (d.hit && !d.moved) {
+    if (!isPro()) { unlock("Body inspector"); return; }
     state.selectedId = d.hit.id;
     renderBodies();
     return;
@@ -564,6 +661,12 @@ function endDrag(e) {
   }
   const endWorld = toWorld(d.curPx.x, d.curPx.y);
   const v = slingshotVelocity(d.startWorld, endWorld, 0.035, 12);
+  if (!isPro() && state.launchKind !== "planet") {
+    const pk = state.settings.kinds.find((k) => k.id === "planet");
+    state.launchKind = "planet";
+    if (pk) { state.launchMass = pk.mass; state.launchColor = pk.color; }
+  }
+  if (!isPro()) { state.launchMass = 1; }
   const count = state.bodies.filter((b) => b.kind === state.launchKind).length + 1;
   const body = createBody({
     kind: state.launchKind,
@@ -593,15 +696,17 @@ canvas.addEventListener("wheel", (e) => {
 function bindControls() {
   $("play-toggle").addEventListener("click", () => { state.running = !state.running; syncControls(); });
   $("step-btn").addEventListener("click", () => {
+    if (!isPro()) { unlock("Single-step"); return; }
     state.running = false;
     advance(state.bodies, 1 * state.timeScale, state.gravity, 0.05);
-    if (state.merge) mergeCollisions(state.bodies);
+    if (state.merge && isPro()) mergeCollisions(state.bodies);
     if (state.trails) recordTrails(state.bodies);
     state.time += state.timeScale;
     syncControls();
     renderBodies();
   });
   $("reset-btn").addEventListener("click", () => {
+    if (!isPro() && state.presetId && state.presetId !== FREE_PRESET) { loadPreset(FREE_PRESET, false); toast("Reset"); return; }
     if (state.presetId) loadPreset(state.presetId, false);
     else { state.bodies = []; renderBodies(); }
     toast("Reset");
@@ -617,19 +722,21 @@ function bindControls() {
   });
   $("zoom-in").addEventListener("click", () => { state.zoom = Math.min(6, state.zoom * 1.2); });
   $("zoom-out").addEventListener("click", () => { state.zoom = Math.max(0.2, state.zoom / 1.2); });
-  $("gravity").addEventListener("input", (e) => { state.gravity = +e.target.value; syncControls(); });
-  $("time-scale").addEventListener("input", (e) => { state.timeScale = +e.target.value; syncControls(); });
-  $("launch-mass").addEventListener("input", (e) => { state.launchMass = +e.target.value; syncControls(); });
+  $("gravity").addEventListener("input", (e) => { if (!isPro()) { syncControls(); return; } state.gravity = +e.target.value; syncControls(); });
+  $("time-scale").addEventListener("input", (e) => { if (!isPro()) { syncControls(); return; } state.timeScale = +e.target.value; syncControls(); });
+  $("launch-mass").addEventListener("input", (e) => { if (!isPro()) { syncControls(); return; } state.launchMass = +e.target.value; syncControls(); });
   const toggles = { "opt-trails": "trails", "opt-vectors": "vectors", "opt-merge": "merge", "opt-labels": "labels", "opt-follow": "follow" };
   for (const [id, key] of Object.entries(toggles)) {
     $(id).addEventListener("change", (e) => {
+      if (!isPro() && key !== "trails") { unlock("This visual option"); syncControls(); return; }
       state[key] = e.target.checked;
       if (key === "trails" && !state.trails) state.bodies.forEach((b) => { b.trail = []; });
     });
   }
-  $("center-btn").addEventListener("click", () => { removeDrift(state.bodies); toast("Center-of-mass drift removed"); });
+  $("center-btn").addEventListener("click", () => { if (!isPro()) { unlock("Stop drift"); return; } removeDrift(state.bodies); toast("Center-of-mass drift removed"); });
   $("clear-trails-btn").addEventListener("click", () => { state.bodies.forEach((b) => { b.trail = []; }); });
   $("save-btn").addEventListener("click", () => {
+    if (!isPro()) { unlock("Saved scenes"); return; }
     if (!state.bodies.length) { toast("Add at least one body before saving."); return; }
     const saved = loadJSON(KEYS.saved, []);
     saved.unshift({ name: "Scene " + (saved.length + 1) + " · " + state.bodies.length + " bodies", scene: currentScene() });
@@ -660,11 +767,33 @@ async function init() {
   state.launchMass = d.launchMass;
   state.labels = d.labels;
   state.follow = d.followCenter;
+  if (window.ClayFolksPro && window.ClayFolksProConfig) {
+    const cfg = window.ClayFolksProConfig;
+    pro = window.ClayFolksPro.init({
+      app: cfg.slug, buyAppUrl: cfg.buyAppUrl, buyAllUrl: cfg.buyAllUrl,
+      freeLabel: "Free · Solar System",
+      onChange: function (st) { onProChange(st.unlocked); }
+    });
+  }
+  document.addEventListener("click", function (e) {
+    const el = e.target.closest && e.target.closest("[data-cf-locked]");
+    if (el && !isPro()) { e.preventDefault(); e.stopPropagation(); unlock(el.getAttribute("data-cf-feature") || "This"); }
+  }, true);
   renderKinds();
   bindControls();
-  const wanted = new URLSearchParams(location.search).get("preset");
+  let wanted = new URLSearchParams(location.search).get("preset");
+  if (wanted && !isPro() && wanted !== FREE_PRESET && state.presets.some((p) => p.id === wanted)) {
+    pendingProPreset = wanted;
+    wanted = FREE_PRESET;
+  }
   loadPreset(wanted || state.presets[0].id, false);
   renderSaved();
+  applyGating();
+  updateInspector(true);
+  if (pendingProPreset) {
+    const pp = state.presets.find((p) => p.id === pendingProPreset);
+    setTimeout(() => unlock(pp ? pp.name : "This preset"), 300);
+  }
   requestAnimationFrame((t) => { last = t; frame(t); });
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
