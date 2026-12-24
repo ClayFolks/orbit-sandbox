@@ -251,3 +251,33 @@ export function formatNumber(n, digits = 2) {
   if (Math.abs(n) >= 10000) return n.toExponential(2);
   return n.toFixed(digits);
 }
+
+export function computeOrbitalElements(body, primary, G = 1) {
+  if (!body || !primary || body === primary) return null;
+  const mu = Math.max(1e-9, G * (Number(primary.mass) + Number(body.mass)));
+  const rx = body.x - primary.x;
+  const ry = body.y - primary.y;
+  const vx = body.vx - primary.vx;
+  const vy = body.vy - primary.vy;
+  const r = Math.hypot(rx, ry);
+  const v2 = vx * vx + vy * vy;
+  if (r < 1e-6) return null;
+  const specificEnergy = 0.5 * v2 - mu / r;
+  const h = rx * vy - ry * vx;
+  const eSq = Math.max(0, 1 + (2 * specificEnergy * h * h) / (mu * mu));
+  const eccentricity = Math.sqrt(eSq);
+  const bound = specificEnergy < 0;
+  const semiMajorAxis = bound ? -mu / (2 * specificEnergy) : Infinity;
+  const periapsis = bound ? semiMajorAxis * (1 - eccentricity) : (h * h / mu) / (1 + eccentricity);
+  const apoapsis = bound ? semiMajorAxis * (1 + eccentricity) : Infinity;
+  const period = bound ? 2 * Math.PI * Math.sqrt(Math.pow(semiMajorAxis, 3) / mu) : Infinity;
+  return {
+    distance: Math.round(r * 10) / 10,
+    speed: Math.round(Math.sqrt(v2) * 100) / 100,
+    eccentricity: Math.round(eccentricity * 1000) / 1000,
+    periapsis: Math.round(periapsis * 10) / 10,
+    apoapsis: bound ? Math.round(apoapsis * 10) / 10 : null,
+    period: bound ? Math.round(period * 10) / 10 : null,
+    bound,
+  };
+}

@@ -1,3 +1,4 @@
+import { computeOrbitalElements } from "./physics.js";
 // Made by Farbod Yekta.
 // Orbit Sandbox web app: canvas renderer, slingshot launching, presets, inspector, and saved scenes.
 import {
@@ -801,3 +802,38 @@ async function init() {
 }
 
 init();
+
+// ---------- v2 Time-Warp Quick Buttons, Telemetry & Shortcuts ----------
+(function wireOsV2() {
+  const speedSlider = document.getElementById("time-scale");
+  document.querySelectorAll(".warp-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const w = btn.getAttribute("data-warp");
+      document.querySelectorAll(".warp-btn").forEach(b => b.classList.toggle("active", b === btn));
+      if (speedSlider) {
+        speedSlider.value = w;
+        speedSlider.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) return;
+    if (e.code === "Space") { e.preventDefault(); document.getElementById("play-toggle")?.click(); }
+    else if (e.key === ".") { document.getElementById("step-btn")?.click(); }
+    else if (e.key === "r" || e.key === "R") { document.getElementById("reset-btn")?.click(); }
+    else if (e.key === "+" || e.key === "=") { document.getElementById("zoom-in")?.click(); }
+    else if (e.key === "-") { document.getElementById("zoom-out")?.click(); }
+  });
+  setInterval(() => {
+    const hud = document.getElementById("hud-telemetry");
+    if (!hud || typeof state === "undefined" || !state.bodies || state.bodies.length < 2) return;
+    const sorted = state.bodies.slice().sort((a, b) => b.mass - a.mass);
+    const primary = sorted[0];
+    const target = state.bodies.find(b => b.id === state.selectedId && b !== primary) || sorted[1];
+    const el = computeOrbitalElements(target, primary, state.G || 1);
+    if (!el) return;
+    hud.textContent = el.bound
+      ? "r_p " + el.periapsis + " · r_a " + el.apoapsis + " · e " + el.eccentricity + " · T " + el.period + "s"
+      : "Unbound · e " + el.eccentricity + " · v " + el.speed;
+  }, 400);
+})();

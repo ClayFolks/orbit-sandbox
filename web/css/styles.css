@@ -147,3 +147,12 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
   .card { padding: 14px; }
   #space { aspect-ratio: 4 / 5; }
 }
+
+/* ---------- v2 Visual & Functional Upgrades ---------- */
+.topbar { position: sticky; top: 0; z-index: 30; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.canvas-wrap { box-shadow: 0 0 0 1px rgba(99,102,241,.28), 0 18px 46px rgba(2,6,23,.55); border-radius: 16px; overflow: hidden; }
+.warp-group { display: inline-flex; gap: 4px; background: rgba(255,255,255,.05); padding: 3px; border-radius: 10px; border: 1px solid rgba(255,255,255,.12); }
+.warp-btn { padding: 4px 8px !important; font-size: .78rem !important; border: 0 !important; background: transparent; }
+.warp-btn.active { background: #6366f1 !important; color: #fff !important; }
+.hud-telemetry { color: #93c5fd; font-weight: 700; }
+kbd { padding: 1px 6px; border-radius: 5px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); font-size: .74rem; }

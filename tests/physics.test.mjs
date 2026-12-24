@@ -1,3 +1,4 @@
+import { computeOrbitalElements } from "../web/js/physics.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -89,4 +90,17 @@ test("center of mass, drift removal, trails, and helpers", () => {
   copy[0].x = 999;
   assert.notEqual(bodies[0].x, 999);
   step(bodies, 0.1, 1);
+});
+
+test("computeOrbitalElements computes circular orbit elements accurately", () => {
+  const star = { x: 0, y: 0, vx: 0, vy: 0, mass: 100 };
+  const r = 100;
+  const v = Math.sqrt(100 / r);
+  const planet = { x: r, y: 0, vx: 0, vy: v, mass: 0.001 };
+  const el = computeOrbitalElements(planet, star, 1);
+  assert.equal(el.bound, true);
+  assert.ok(el.eccentricity < 0.01);
+  assert.ok(Math.abs(el.periapsis - r) < 2);
+  assert.ok(Math.abs(el.apoapsis - r) < 2);
+  assert.ok(el.period > 0);
 });

@@ -39,6 +39,7 @@
           <p id="preset-desc" class="muted">Press and drag on empty space to launch a body with the slingshot.</p>
         </div>
         <div class="stage-actions">
+          <div class="warp-group" role="group" aria-label="Time warp"><button class="btn warp-btn" data-warp="0.25" type="button">0.25×</button><button class="btn warp-btn active" data-warp="1" type="button">1×</button><button class="btn warp-btn" data-warp="2" type="button">2×</button><button class="btn warp-btn" data-warp="4" type="button">4×</button></div>
           <button id="step-btn" class="btn" type="button" title="Advance one small step while paused">⏭ Step</button>
           <button id="reset-btn" class="btn" type="button">↺ Reset</button>
           <button id="clear-btn" class="btn btn-ghost" type="button">Clear</button>
@@ -52,9 +53,10 @@
           <span id="hud-time">t = 0.0 s</span>
           <span id="hud-bodies">0 bodies</span>
           <span id="hud-energy">E = 0</span>
+          <span id="hud-telemetry" class="hud-telemetry">e = — · T = —</span>
         </div>
       </div>
-      <p class="hint muted small">Tip: drag farther for more speed, scroll or pinch to zoom, click a body to inspect its orbit.</p>
+      <p class="hint muted small">Tip: drag farther for more speed, scroll or pinch to zoom, click a body to inspect its orbit. Shortcuts: <kbd>Space</kbd> pause · <kbd>.</kbd> step · <kbd>R</kbd> reset.</p>
     </section>
 
     <section class="card" aria-labelledby="presets-title">

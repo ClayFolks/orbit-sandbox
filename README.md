@@ -25,7 +25,7 @@ The web app is free for its core features (about 20–25% of the features). A on
 - Saved scenes
 
 - [$4.99 App Pro License](https://payhip.com/b/Z3JNQ)
-- [$19.99 ClayFolks All-Access Pass (All 12 Apps)](https://payhip.com/b/DQT94)
+- [$29.99 ClayFolks All-Access Pass (All 14 Apps)](https://payhip.com/b/DQT94)
 
 To activate, click **Unlock Pro** in the app and paste the license key from your Payhip download PDF.
 The key is checked on your device, and Pro stays unlocked in that browser until you click **Clear / Lock**.
