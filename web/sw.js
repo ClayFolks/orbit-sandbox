@@ -1,10 +1,11 @@
 /* Orbit Sandbox service worker: app shell cache-first, JSON data network-first. */
-const VERSION = "orbit-sandbox-v2";
+const VERSION = "orbit-sandbox-v3";
 const SHELL = [
   "./",
   "index.html",
   "css/styles.css",
   "js/physics.js",
+  "js/astro-core.js",
   "js/app.js",
   "js/pro-gate.js",
   "data/presets.json",
@@ -48,6 +49,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   event.respondWith(
+    fetch(req).then((res) => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); } return res; }).catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match("index.html"))); return;
     caches.match(req, { ignoreSearch: true }).then((hit) => {
       return hit || fetch(req).then((res) => {
         if (res.ok) {

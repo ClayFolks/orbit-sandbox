@@ -3,7 +3,7 @@
     "name": "Orbit Sandbox",
     "slug": "orbit-sandbox",
     "version": "1.0.0",
-    "description": "2D gravity sandbox with launchable planets and comets, orbital trails, and presets like binary stars and slingshots. Made by Farbod Yekta.",
+    "description": "Orbital Mechanics & Astrodynamics Workbench: N-body and Keplerian orbit integration, orbital elements telemetry, Hohmann transfer and delta-v planning. Made by Farbod Yekta.",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",

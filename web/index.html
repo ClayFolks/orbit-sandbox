@@ -1,136 +1,200 @@
 <!DOCTYPE html>
-<html lang="en">
+<!-- Made by Farbod Yekta. -->
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <!-- Made by Farbod Yekta. -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#050816">
-  <meta name="description" content="Interactive 2D gravity and solar-system sandbox: launch planets and comets, tweak mass and velocity, toggle orbital trails, and run presets like binary stars and slingshot orbits.">
-  <title>Orbit Sandbox — 2D Gravity &amp; Solar System Simulator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f141b">
+  <meta name="description" content="Orbital mechanics and astrodynamics workbench: symplectic and RK4 N-body integration, Kepler propagation, orbital elements telemetry, Hohmann transfer and delta-v planning, and state-vector export.">
+  <title>Orbital Mechanics Workbench: astrodynamics simulation and maneuver planning</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="css/styles.css">
+  <script>
+    try { var t = localStorage.getItem("osb.theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand">
-        <img src="icons/icon.svg" alt="" class="brand-icon" width="44" height="44">
-        <div>
-          <h1 class="brand-title">Orbit Sandbox</h1>
-          <p class="brand-sub">Launch planets and comets, then watch gravity do the rest.</p>
+<header class="topbar">
+  <div class="brand">
+    <img src="icons/icon.svg" alt="" width="26" height="26">
+    <div class="brand-text">
+      <span class="brand-name">Orbital Mechanics Workbench</span>
+      <span class="brand-sub">Orbit Sandbox · N-body &amp; Keplerian astrodynamics, telemetry and maneuver planning</span>
+    </div>
+  </div>
+  <nav class="views" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" data-view="simulation" aria-selected="true">Simulation</button>
+    <button type="button" role="tab" data-view="maneuvers" aria-selected="false">Maneuvers</button>
+    <button type="button" role="tab" data-view="telemetry" aria-selected="false">Telemetry</button>
+    <button type="button" role="tab" data-view="bodies" aria-selected="false">Bodies</button>
+  </nav>
+  <div class="top-actions">
+    <label class="inline"><span>Preset</span><select id="presetSelect" aria-label="Scenario preset"></select></label>
+    <button type="button" class="icon-btn" id="themeBtn" aria-label="Switch theme">Light</button>
+    <span id="pro-slot"></span>
+  </div>
+</header>
+
+<main class="layout orbit-layout">
+  <aside class="portfolio controls-panel" aria-label="Simulation controls">
+    <div class="panel-head"><h2>Simulation</h2><span class="muted" id="presetTier"></span></div>
+    <div class="transport">
+      <button type="button" class="primary" id="runBtn">Pause</button>
+      <button type="button" id="stepBtn" title="Advance one step (.)">Step</button>
+      <button type="button" id="resetBtn" title="Reset scenario (R)">Reset</button>
+    </div>
+    <div class="form-grid">
+      <label>Integrator
+        <select id="integrator">
+          <option value="verlet">Velocity Verlet (symplectic)</option>
+          <option value="rk4">Runge–Kutta 4</option>
+          <option value="kepler">Kepler propagator (two-body)</option>
+        </select>
+      </label>
+      <label>Time step (s)<input id="dtInput" type="number" min="0.01" step="1"></label>
+      <label>Time warp
+        <select id="warpSelect"></select>
+      </label>
+      <label>Reference frame
+        <select id="frameSelect">
+          <option value="inertial">Inertial (origin)</option>
+          <option value="barycenter">Barycenter</option>
+          <option value="body">Lock on selected body</option>
+        </select>
+      </label>
+    </div>
+    <div class="panel-head sub"><h2>Display</h2></div>
+    <div class="checks">
+      <label class="check"><input type="checkbox" id="optTrails" checked> Trajectory trails</label>
+      <label class="check"><input type="checkbox" id="optOrbits" checked> Osculating orbit of selection</label>
+      <label class="check"><input type="checkbox" id="optVectors"> Velocity &amp; radius vectors</label>
+      <label class="check"><input type="checkbox" id="optGrid" checked> Scale grid &amp; axes</label>
+      <label class="check"><input type="checkbox" id="optLabels" checked> Body labels</label>
+    </div>
+    <div class="zoom-row">
+      <button type="button" class="small" id="zoomIn" title="Zoom in (+)">Zoom +</button>
+      <button type="button" class="small" id="zoomOut" title="Zoom out (−)">Zoom −</button>
+      <button type="button" class="small" id="fitBtn" title="Fit all bodies (F)">Fit view</button>
+    </div>
+    <div class="panel-head sub"><h2>Scenario</h2></div>
+    <p class="hint" id="presetDesc"></p>
+    <div class="panel-head sub"><h2>Diagnostics</h2></div>
+    <dl class="diag" id="diagList"></dl>
+  </aside>
+
+  <section class="content">
+    <div class="view" id="view-simulation">
+      <div class="card canvas-card">
+        <header class="wrap">
+          <h3 id="scenarioTitle">Scenario</h3>
+          <div class="filters">
+            <label class="inline">Track <select id="selectBody" aria-label="Selected body"></select></label>
+            <span class="muted" id="viewScale"></span>
+          </div>
+        </header>
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="sim" aria-label="Orbital simulation view"></canvas>
+          <div class="hud" id="hud" aria-live="off"></div>
+          <div class="canvas-hint">Drag to pan · wheel to zoom · click a body to select</div>
         </div>
       </div>
-      <div class="header-cluster">
-        <span id="data-badge" class="data-badge" title="Where the preset data is loaded from">Loading data…</span>
-        <button id="play-toggle" class="btn btn-primary play-btn" type="button" aria-pressed="true">
-          <span id="play-icon" aria-hidden="true">❚❚</span> <span id="play-label">Pause</span>
-        </button>
+      <div class="card">
+        <header><h3>Orbital elements of selection</h3><span class="muted" id="elementsRel"></span></header>
+        <div class="scroll"><table class="grid" id="elementsTable"></table></div>
       </div>
     </div>
-  </header>
 
-  <main class="container layout">
-    <section class="card stage" aria-labelledby="stage-title">
-      <div class="stage-head">
-        <div>
-          <h2 id="stage-title">Gravity Canvas</h2>
-          <p id="preset-desc" class="muted">Press and drag on empty space to launch a body with the slingshot.</p>
+    <div class="view" id="view-maneuvers" hidden>
+      <div class="two">
+        <div class="card">
+          <header><h3>Hohmann transfer planner</h3><span class="pro-tag" data-pro-tag hidden>Pro</span></header>
+          <div class="form-grid">
+            <label>Central body<select id="hCentral"></select></label>
+            <label>Direction<select id="hDir"><option value="auto">Shortest (auto)</option></select></label>
+            <label>Departure radius (km, from center)<input id="hR1" type="number" min="1" step="1"></label>
+            <label>Arrival radius (km, from center)<input id="hR2" type="number" min="1" step="1"></label>
+          </div>
+          <div class="actions-row detail"><button type="button" class="small" id="hFromSel">Use selection orbit (periapsis → apoapsis)</button><button type="button" class="primary small" id="hPlan">Compute transfer</button></div>
+          <div class="scroll"><table class="grid" id="hohmannTable"></table></div>
         </div>
-        <div class="stage-actions">
-          <div class="warp-group" role="group" aria-label="Time warp"><button class="btn warp-btn" data-warp="0.25" type="button">0.25×</button><button class="btn warp-btn active" data-warp="1" type="button">1×</button><button class="btn warp-btn" data-warp="2" type="button">2×</button><button class="btn warp-btn" data-warp="4" type="button">4×</button></div>
-          <button id="step-btn" class="btn" type="button" title="Advance one small step while paused">⏭ Step</button>
-          <button id="reset-btn" class="btn" type="button">↺ Reset</button>
-          <button id="clear-btn" class="btn btn-ghost" type="button">Clear</button>
-          <button id="zoom-in" class="btn btn-icon" type="button" aria-label="Zoom in">+</button>
-          <button id="zoom-out" class="btn btn-icon" type="button" aria-label="Zoom out">−</button>
+        <div class="card">
+          <header><h3>Impulsive maneuver</h3><span class="pro-tag" data-pro-tag hidden>Pro</span></header>
+          <div class="form-grid">
+            <label>Target body<select id="mBody"></select></label>
+            <label>Burn type<select id="mType"><option value="prograde">Prograde / retrograde</option><option value="circularize">Circularize at current radius</option><option value="apo">Raise / lower apoapsis to…</option></select></label>
+            <label>Prograde Δv (m/s, negative = retrograde)<input id="mDv" type="number" step="1" value="100"></label>
+            <label>Radial Δv (m/s, outward positive)<input id="mRad" type="number" step="1" value="0"></label>
+            <label>Target apoapsis radius (km)<input id="mTarget" type="number" step="1"></label>
+          </div>
+          <div class="actions-row detail"><button type="button" class="primary small" id="mApply">Apply burn</button><button type="button" class="small" id="mUndo">Undo last burn</button></div>
+          <div class="scroll"><table class="grid" id="burnTable"></table></div>
+          <p class="hint" id="burnNote">Burns are applied instantly to the selected body's velocity. The maneuver log records the before/after elements.</p>
         </div>
       </div>
-      <div class="canvas-wrap">
-        <canvas id="space" width="960" height="620" aria-label="Orbit simulation canvas. Drag to launch a body." role="img"></canvas>
-        <div class="canvas-hud">
-          <span id="hud-time">t = 0.0 s</span>
-          <span id="hud-bodies">0 bodies</span>
-          <span id="hud-energy">E = 0</span>
-          <span id="hud-telemetry" class="hud-telemetry">e = — · T = —</span>
-        </div>
+      <div class="card">
+        <header><h3>Maneuver log</h3></header>
+        <div class="scroll"><table class="grid" id="maneuverLog"></table></div>
       </div>
-      <p class="hint muted small">Tip: drag farther for more speed, scroll or pinch to zoom, click a body to inspect its orbit. Shortcuts: <kbd>Space</kbd> pause · <kbd>.</kbd> step · <kbd>R</kbd> reset.</p>
-    </section>
-
-    <section class="card" aria-labelledby="presets-title">
-      <div class="section-head">
-        <h2 id="presets-title">Presets</h2>
-        <p class="muted small">Classic gravitational dances. Pick one, then change anything you like.</p>
-      </div>
-      <div id="presets" class="preset-grid"></div>
-    </section>
-
-    <div class="two-col">
-      <section class="card" aria-labelledby="launch-title">
-        <div class="section-head">
-          <h2 id="launch-title">Launch Settings</h2>
-          <p class="muted small">Choose what the slingshot throws next.</p>
-        </div>
-        <div id="kinds" class="kind-row" role="radiogroup" aria-label="Body type"></div>
-        <label class="slider-row" for="launch-mass">Mass <input id="launch-mass" type="range" min="0.01" max="500" step="0.01" value="1"><output id="launch-mass-value">1</output></label>
-        <div class="swatch-row" id="palette" aria-label="Color"></div>
-
-        <h3 class="subhead">Simulation</h3>
-        <label class="slider-row" for="gravity">Gravity <input id="gravity" type="range" min="0" max="4" step="0.05" value="1"><output id="gravity-value">1.00×</output></label>
-        <label class="slider-row" for="time-scale">Speed <input id="time-scale" type="range" min="0.1" max="5" step="0.1" value="1"><output id="time-scale-value">1.0×</output></label>
-        <div class="toggle-grid">
-          <label class="check"><input id="opt-trails" type="checkbox" checked> Orbital trails</label>
-          <label class="check"><input id="opt-vectors" type="checkbox"> Velocity vectors</label>
-          <label class="check"><input id="opt-merge" type="checkbox" checked> Merge on collision</label>
-          <label class="check"><input id="opt-labels" type="checkbox" checked> Name labels</label>
-          <label class="check"><input id="opt-follow" type="checkbox"> Follow center of mass</label>
-        </div>
-        <div class="row-actions">
-          <button id="center-btn" class="btn" type="button">Stop drift</button>
-          <button id="clear-trails-btn" class="btn" type="button">Clear trails</button>
-          <button id="save-btn" class="btn" type="button">💾 Save scene</button>
-        </div>
-        <div id="saved" class="saved-wrap" hidden>
-          <h3 class="subhead">Your saved scenes</h3>
-          <ul id="saved-list" class="saved-list"></ul>
-        </div>
-      </section>
-
-      <aside class="card" aria-labelledby="bodies-title">
-        <div class="section-head">
-          <h2 id="bodies-title">Bodies <span class="pill-count" id="body-count">0</span></h2>
-          <p class="muted small">Select a body to see its orbit around the heaviest neighbor.</p>
-        </div>
-        <ul id="body-list" class="body-list"></ul>
-        <div id="inspector" class="inspector" aria-live="polite">
-          <p class="muted small">No body selected.</p>
-        </div>
-      </aside>
     </div>
 
-    <section class="card" aria-labelledby="about-title">
-      <h2 id="about-title">How the physics works</h2>
-      <div class="notes-grid">
-        <div><h3>Newtonian gravity</h3><p class="muted small">Every pair of bodies pulls on each other with a force proportional to both masses and inversely proportional to the square of their distance.</p></div>
-        <div><h3>Velocity Verlet</h3><p class="muted small">Positions and velocities advance with a symplectic integrator in small fixed substeps, so orbits stay stable for a long time.</p></div>
-        <div><h3>Orbit diagnostics</h3><p class="muted small">The inspector computes eccentricity, periapsis, and period to classify each orbit as circular, elliptical, escape, or impact.</p></div>
-        <div><h3>Collisions</h3><p class="muted small">When merging is on, overlapping bodies combine inelastically: mass adds up and momentum is conserved.</p></div>
+    <div class="view" id="view-telemetry" hidden>
+      <div class="card">
+        <header class="wrap">
+          <h3>State-vector telemetry log</h3>
+          <div class="filters">
+            <label class="inline">Sample every <input id="sampleEvery" type="number" min="1" step="1" value="60" style="width:80px"> s</label>
+            <button type="button" class="small" id="recordBtn">Recording: on</button>
+            <button type="button" class="small" id="clearLogBtn">Clear</button>
+            <button type="button" class="small" id="exportCsvBtn">Export CSV<span class="pro-tag" data-pro-tag hidden>Pro</span></button>
+            <button type="button" class="small" id="exportJsonBtn">Export JSON<span class="pro-tag" data-pro-tag hidden>Pro</span></button>
+          </div>
+        </header>
+        <div class="scroll tall" tabindex="0"><table class="grid" id="telemetryTable"></table></div>
+        <div class="table-foot" id="telemetryFoot"></div>
       </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="container footer-inner">
-      <span>Orbit Sandbox · ClayFolks · MIT License</span>
-      <span>Runs entirely in your browser. Saved scenes stay on your device.</span>
+      <div class="card chart-card">
+        <header><h3>Selection history</h3><span class="muted">Radius and speed vs. simulation time</span></header>
+        <div class="chart" id="historyChart"></div>
+      </div>
     </div>
-  </footer>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div class="view" id="view-bodies" hidden>
+      <div class="card">
+        <header class="wrap"><h3>Body inspector</h3><div class="filters"><button type="button" class="small" id="addBodyBtn">Add test body<span class="pro-tag" data-pro-tag hidden>Pro</span></button><button type="button" class="small" id="exportStateBtn">Export state vectors JSON<span class="pro-tag" data-pro-tag hidden>Pro</span></button></div></header>
+        <div class="scroll"><table class="grid" id="bodiesTable"></table></div>
+      </div>
+      <div class="card" id="editorCard">
+        <header><h3 id="editorTitle">Edit body</h3><span class="pro-tag" data-pro-tag hidden>Pro</span></header>
+        <div class="form-grid four" id="editorGrid">
+          <label>Name<input id="eName" maxlength="24"></label>
+          <label>Mass (kg)<input id="eMass" type="number" min="0" step="any"></label>
+          <label>Radius (km)<input id="eRadius" type="number" min="0" step="any"></label>
+          <label class="check"><input id="eFixed" type="checkbox"> Fixed in inertial frame</label>
+          <label>x (km)<input id="eX" type="number" step="any"></label>
+          <label>y (km)<input id="eY" type="number" step="any"></label>
+          <label>vx (km/s)<input id="eVx" type="number" step="any"></label>
+          <label>vy (km/s)<input id="eVy" type="number" step="any"></label>
+        </div>
+        <div class="actions-row detail"><button type="button" class="primary small" id="eApply">Apply changes</button><button type="button" class="small" id="eDelete">Remove body</button><span class="muted" id="editorMsg"></span></div>
+      </div>
+    </div>
+  </section>
+</main>
 
-  <script src="js/pro-gate.js"></script>
-  <script type="module" src="js/app.js"></script>
+<footer class="statusbar">
+  <span id="stTime"></span>
+  <span id="stInteg"></span>
+  <span id="stEnergy"></span>
+  <span class="spacer"></span>
+  <span class="keys">Keys: Space run/pause · . step · R reset · F fit · +/− zoom · 1–4 views · T theme</span>
+  <span>Copyright (c) 2026 ClayFolks.</span>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="js/pro-gate.js"></script>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>

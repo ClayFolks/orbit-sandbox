@@ -1,102 +1,67 @@
-# Orbit Sandbox
+# Orbital Mechanics Workbench
 
-An interactive 2D gravity and solar-system simulator. Launch planets, moons, comets, and stars with a slingshot drag, tweak mass, velocity, gravity, and simulation speed, toggle orbital trails and velocity vectors, and explore presets such as a stylized solar system, a binary star dance, a gravitational slingshot, the figure-eight three-body orbit, and moon capture.
+**Orbit Sandbox**, rebuilt as a serious orbital mechanics and astrodynamics workbench. Simulate two-body and N-body systems with a symplectic velocity Verlet integrator, classic Runge–Kutta 4, or an exact universal-variable Kepler propagator, inspect live orbital elements, plan Hohmann transfers and impulsive burns, and export state-vector telemetry.
 
-**Live Demo:** [https://clayfolks.github.io/orbit-sandbox/](https://clayfolks.github.io/orbit-sandbox/)
+**Live app:** [https://clayfolks.github.io/orbit-sandbox/](https://clayfolks.github.io/orbit-sandbox/)
 
 ## Free vs. Pro
 
-The web app is free for its core features (about 20–25% of the features). A one-time license key unlocks the rest.
-
 **Free for everyone:**
 
-- Solar System preset
-- Play/pause, reset, zoom
-- Slingshot launch of Planets only
-- Orbital trails
+- LEO (400 km) scenario with the symplectic velocity Verlet integrator
+- High-DPI canvas with zoom, pan, scale grid, trails and osculating orbit
+- Telemetry HUD and orbital elements table
+- Reference-frame selection, time warp and diagnostics
 
 **Pro unlocks:**
 
-- Other 4 presets (Binary Star Dance, Gravitational Slingshot, Figure-Eight 3-Body, Moon Capture)
-- Moon, Comet and Star launches, mass and color settings
-- Single-step, gravity strength and simulation speed
-- Velocity vectors, labels, collision merging, follow center of mass, stop drift
-- Body inspector with orbital diagnostics and editing
-- Saved scenes
+- GEO, Molniya, GTO, Earth–Moon, Inner Solar System and binary-star L4/L5 presets
+- Runge–Kutta 4 and Kepler propagator integrators
+- Hohmann transfer planner and impulsive maneuver tools with maneuver log
+- Custom body inspector (add, edit and remove bodies)
+- Telemetry CSV / JSON export and state-vector JSON export
 
 - [$4.99 App Pro License](https://payhip.com/b/Z3JNQ)
-- [$29.99 ClayFolks All-Access Pass (All 14 Apps)](https://payhip.com/b/DQT94)
+- [$29.99 ClayFolks All-Access Pass](https://payhip.com/b/DQT94)
 
-To activate, click **Unlock Pro** in the app and paste the license key from your Payhip download PDF.
-The key is checked on your device, and Pro stays unlocked in that browser until you click **Clear / Lock**.
+To activate, click **Unlock Pro** and paste the license key from your Payhip download. Previously issued keys remain valid.
 
-## Key Features
+## Features
 
-- **Slingshot Launching:** Press and drag on empty space to pull back the sling; release to throw a body in the opposite direction. Drag farther for more speed.
-- **Newtonian Gravity Engine:** Every pair of bodies attracts with an inverse-square force, integrated with velocity Verlet in small fixed substeps so orbits stay stable.
-- **Launch Settings:** Choose Planet, Moon, Comet, or Star, set the launch mass, and pick a color from the palette.
-- **Simulation Controls:** Play/pause, single-step, reset, clear, zoom, gravity strength (0–4×), and simulation speed (0.1–5×). Keyboard Space toggles play/pause.
-- **Visual Options:** Orbital trails, velocity vectors, name labels, inelastic collision merging, and follow-center-of-mass camera. "Stop drift" removes center-of-mass drift.
-- **Presets:** Solar System, Binary Star Dance, Gravitational Slingshot, Figure-Eight 3-Body, and Moon Capture. Deep-link any preset with `?preset=<id>`.
-- **Body Inspector:** Select a body on the canvas or in the list to see its mass, speed, and orbital diagnostics (distance, eccentricity, period, and whether the orbit is circular, elliptical, escape, or impact). Edit mass and velocity directly.
-- **Saved Scenes:** Save scenes in `localStorage`, then reload or delete them.
-- **Offline-Ready PWA:** Installable, works offline, and falls back to bundled JSON when the REST API is unavailable (for example on GitHub Pages).
+- **Integrators:** velocity Verlet (symplectic, kick–drift–kick), RK4, and universal-variable Kepler propagation for systems with a single primary.
+- **Telemetry HUD:** semi-major axis, eccentricity, periapsis and apoapsis radii and altitudes, orbital period, specific orbital energy, instantaneous velocity, radius and orbit type.
+- **Views:** inertial, barycentric, or locked on the selected body; zoom with the wheel, drag to pan, click a body to select it.
+- **Maneuvers:** Hohmann departure/arrival burns, total Δv, time of flight and phase angle; prograde/radial burns, circularization, and burns to a target apoapsis.
+- **Presets:** LEO, GEO, Molniya, GTO, Earth–Moon with a translunar craft, inner Solar System, and an equal-mass binary with L4/L5 trojans.
+- **Diagnostics:** simulation time, step count, relative energy drift and barycenter position.
+- **Keyboard shortcuts:** Space run/pause, . step, R reset, F fit, +/− zoom, 1–4 views, T theme.
 
-## Screenshots
+## Programming Languages & Tech Stack
 
-| Solar System | Figure-Eight 3-Body |
-| --- | --- |
-| ![Solar system preset with orbital trails](docs/screenshots/solar.png) | ![Figure-eight three-body preset](docs/screenshots/figure-eight.png) |
+- **Languages:** HTML5, CSS3, JavaScript (ES modules), JSON
+- **Graphics:** High-DPI HTML5 Canvas 2D renderer and SVG history charts
+- **Web:** Zero-build progressive web app with service worker and web manifest
+- **API:** Node.js RESTful API for presets, settings and simulation requests
+- **Mobile:** React Native (Expo) companion app
+- **Testing:** Node.js built-in test runner (`node --test`)
+- **Hosting:** GitHub Pages (`gh-pages` branch)
 
-| Binary Star Dance | Launch Settings & Body Inspector |
-| --- | --- |
-| ![Binary star preset](docs/screenshots/binary.png) | ![Launch settings and body inspector](docs/screenshots/controls.png) |
+## Project Structure
 
-| Mobile Viewport |
-| --- |
-| <img src="docs/screenshots/mobile.png" alt="Mobile view" width="320"> |
-
-## Stack & Project Structure
-
-- `web/` — Zero-build plain HTML, CSS, Canvas, and ES-module JavaScript PWA with relative paths, `manifest.webmanifest`, and offline `sw.js`.
-- `data/` — Canonical JSON datasets (`presets.json`, `settings.json`), synced to `web/data/` and `mobile/data/` via `npm run sync`.
-- `api/` — Zero-dependency Node.js RESTful API (`/api/health`, `/api/presets`, `/api/presets/:id`, `/api/settings`, `/api/simulate`, `/api/orbit`) that also serves `/web`.
-- `mobile/` — React Native (Expo) app with Sandbox, Presets, Bodies, and Saved tabs, sharing the same physics engine and JSON data.
-- `tests/` — Node built-in test runner suite covering the physics engine, orbit classification, collision merging, slingshot math, data integrity and preset stability, REST API endpoints, PWA/manifest checks, and credit rules.
+- `web/` — the web app (`index.html`, `css/styles.css`, `js/app.js`, `js/astro-core.js`, `js/physics.js`, `js/pro-gate.js`)
+- `data/` — JSON presets and settings for the API and mobile app
+- `api/` — RESTful API
+- `mobile/` — React Native (Expo) app
+- `tests/` — astrodynamics core, physics, data, API and PWA tests
 
 ## Running Locally
 
-### 1. Web App + REST API
 ```bash
 npm install
 npm test
-npm start
-# Open http://localhost:3000
-```
-
-### 2. Simulate via the REST API
-```bash
-curl -X POST http://localhost:3000/api/simulate \
-  -H "Content-Type: application/json" \
-  -d '{"presetId":"binary-star-dance","seconds":30}'
-
-curl -X POST http://localhost:3000/api/orbit \
-  -H "Content-Type: application/json" \
-  -d '{"body":{"mass":1,"x":200,"y":0,"vx":0,"vy":2.2},"primary":{"mass":1000,"x":0,"y":0}}'
-```
-
-### 3. Sync Canonical Data (after editing `data/` or `web/js/physics.js`)
-```bash
-npm run sync
-```
-
-### 4. React Native (Expo) Mobile App
-```bash
-cd mobile
-npm install
 npm start
 ```
 
 ## License
 
-MIT License — see [LICENSE](LICENSE) for details.
+MIT License — see [LICENSE](LICENSE). Copyright (c) 2026 ClayFolks.
